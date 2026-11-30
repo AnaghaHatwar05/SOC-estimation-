@@ -9,11 +9,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 data = pd.read_csv(BASE_DIR / "hppc_data.csv")
 
 
-# 2. Extract global OCV-SOC lookup table
-# Option A: Take the voltage at the end of the initial 2-hour rest (t == 7200s)
-# This avoids averaging transient polarization from the 40s post-pulse rests
+# 2. Extract global OCV-SOC lookup table from PyBaMM ground-truth OCV
+# Use the physics-model OCV (ocv_true) at the end of the initial 2-hour rest
+# (t <= 7200s) instead of assuming terminal voltage equals OCV
 rest_mask = (np.abs(data["current"]) < 0.01) & (data["time"] <= 7200)
-ocv_summary = data[rest_mask].groupby("soc_point")["voltage"].last().reset_index()
+ocv_summary = data[rest_mask].groupby("soc_point")["ocv_true"].last().reset_index()
 ocv_summary.columns = ["soc", "ocv"]
 ocv_summary = ocv_summary.sort_values("soc").reset_index(drop=True)
 
@@ -94,34 +94,32 @@ ax3.legend(loc="lower right")
 # ---------------------------------------------------------
 # Plot 4: Global OCV vs. SOC Curve with Highlighted Points
 # ---------------------------------------------------------
-# Extract ground-truth OCV per soc_point for verification
-ocv_gt = data.groupby("soc_point")["ocv_true"].first().reset_index().sort_values("soc_point")
-soc_points = np.arange(0.1, 1.0, 0.1)
+# Use every simulated SOC/OCV sample from the HPPC data
+soc_points = np.arange(0.9, 0.0, -0.1)
 ocv_points = ocv_interp(soc_points)
 
 ax4 = axs[1, 1]
 soc_dense = np.linspace(ocv_summary["soc"].min(), ocv_summary["soc"].max(), 200)
 
 # 1. Plot Ground-Truth OCV from PyBaMM physics
-ax4.plot(
-    ocv_gt["soc_point"] * 100,
-    ocv_gt["ocv_true"],
-    "b-",
-    lw=2.5,
-    alpha=0.6,
-    label="Ground Truth OCV (Physics)",
+ax4.scatter(
+    data["soc"] * 100,
+    data["ocv_true"],
+    color="tab:blue",
+    s=12,
+    alpha=0.55,
+    label="OCV (Measured from resting voltage)",
 )
-
-# 2. Plot Interpolated Rest-Extracted OCV Curve
+# 2. Plot Interpolated PyBaMM ground-truth OCV curve
 ax4.plot(
     soc_dense * 100,
     ocv_interp(soc_dense),
     "k--",
     lw=1.5,
-    label="Extracted OCV Fit (Rest)",
+    label="OCV Fit (PyBaMM ocv_true)",
 )
 
-# 3. Mark extracted OCV values at every SOC point from 0.1 to 0.9
+# 3. Mark extracted OCV values from 90% to 10% SOC
 ax4.plot(
     soc_points * 100,
     ocv_points,
@@ -129,15 +127,16 @@ ax4.plot(
     color="tab:red",
     ms=6,
     zorder=5,
-    label="Extracted OCV points (10% SOC steps)",
+    label="OCV points from ocv_true (10% SOC steps)",
 )
 
 ax4.set_xlabel("State of Charge (%)")
 ax4.set_ylabel("Equilibrium OCV (V)")
-ax4.set_title("4. OCV–SOC Curve: Rest Extraction vs. Ground Truth")
+ax4.set_title("4. OCV–SOC Curve: PyBaMM ocv_true vs. Samples")
+ax4.set_xlim(100, 0)
 ax4.grid(True)
 ax4.legend(loc="lower right", fontsize=8.5)
 
 plt.tight_layout()
-plt.savefig(BASE_DIR / "hppc_soc_breakdown.png", dpi=300)
+plt.savefig(BASE_DIR / "ocv_soc.png", dpi=300)
 plt.show()

@@ -36,6 +36,7 @@ Then run whichever analyses you need:
 python .\script\validation.py
 python .\script\error.py
 python .\script\plot_parameters.py
+python .\script\plot_hppc_profile.py
 python .\script\SOC.py
 ```
 
@@ -51,6 +52,7 @@ python .\script\SOC.py
 | `script\validation.py` | Compares 1-RC and 2-RC voltage predictions on the HPPC pulse data. | `validation_metrics.csv`, `ecm_validation.png` |
 | `script\error.py` | Reports 1-RC voltage prediction errors. | `ecm_validation_with_errors.png`, metrics CSV |
 | `script\plot_parameters.py` | Plots each model's fitted parameters versus SOC. | `fitted_parameters_1rc_vs_soc.png`, `fitted_parameters_2rc_vs_soc.png` |
+| `script\plot_hppc_profile.py` | Plots generated HPPC voltage and current from the first pulse for each SOC. | `hppc_current_voltage_profiles.png` |
 | `script\SOC.py` | Runs 1-RC and 2-RC EKF SOC estimates on a simulated dynamic drive cycle. | `soc_estimation_verification.png` |
 
 ## Notes
