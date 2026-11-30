@@ -15,7 +15,7 @@ Use Python with these packages installed:
 Install any missing packages with:
 
 ```powershell
-python -m pip install numpy pandas scipy matplotlib pybamm
+python -m pip install -r requirements.txt
 ```
 
 Run commands from this project directory (`SOC-estimation-`). All scripts read and write their CSV and image files in this directory, even though the scripts are kept in `script\`.
